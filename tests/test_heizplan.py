@@ -488,3 +488,16 @@ async def test_readable_plan_sensors(hass: HomeAssistant, freezer: FrozenDateTim
     assert today[0].attributes["normal_Mo"] == today[0].state
     nxt = [s for s in hass.states.async_all("sensor") if "next_change" in s.entity_id or "nachster" in s.entity_id or "wechsel" in s.entity_id]
     assert nxt
+
+
+async def test_switched_off_flag_and_logbook(hass: HomeAssistant, freezer: FrozenDateTimeFactory, calls):
+    await hass.config.async_set_time_zone("Europe/Berlin")
+    freezer.move_to(local(2026, 11, 16, 8, 0))
+    async_mock_service(hass, "climate", "set_hvac_mode")
+    hass.states.async_set(CLIMATE, "heat", {**PRESETS, "hvac_modes": ["off", "heat"]})
+    hass.states.async_set("input_boolean.heizperiode", "on")
+    await setup_room(hass, season_entity="input_boolean.heizperiode", off_when_inactive=True)
+    assert hass.states.get("sensor.heizplan_wohnzimmer").attributes["switched_off"] is False
+    hass.states.async_set("input_boolean.heizperiode", "off")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.heizplan_wohnzimmer").attributes["switched_off"] is True

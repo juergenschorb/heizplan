@@ -388,6 +388,7 @@ class HeizplanRoom:
                         self._last = marker
                         self._turned_off = True
                         self._save()
+                        await self._log("Thermostat ausgeschaltet, weil kein Plan aktiv ist")
                 self._notify()
                 return
             slot = self.slot_at(plan, now)
@@ -409,6 +410,7 @@ class HeizplanRoom:
                     if self._turned_off:
                         self._turned_off = False
                         self._save()
+                        await self._log("Thermostat wieder eingeschaltet, Plan ist aktiv")
                 if not apply or await self._apply(slot["mode"]):
                     self._last = ident
                     self._save()
@@ -431,6 +433,19 @@ class HeizplanRoom:
             _LOGGER.warning("%s: Betriebsart %s nicht gesetzt: %s", self.name, hvac_mode, err)
             return False
         return True
+
+    async def _log(self, message: str) -> None:
+        """Eintrag im Logbuch des Thermostats, damit man sieht, dass das vom Heizplan kam."""
+        _LOGGER.info("%s: %s", self.name, message)
+        try:
+            await self.hass.services.async_call(
+                "logbook",
+                "log",
+                {"name": f"Heizplan {self.name}", "message": message, "entity_id": self.climate},
+                blocking=True,
+            )
+        except Exception:  # noqa: BLE001 - Logbuch ist optional
+            pass
 
     async def _heat_on(self) -> bool:
         """Thermostat wieder einschalten, das diese Integration ausgeschaltet hat."""
@@ -525,6 +540,7 @@ class HeizplanRoom:
             "plans": self.plans,
             "override": self.override,
             "active_plan": plan,
+            "switched_off": self._turned_off,
             "next_change": change[0].isoformat() if change else None,
             "next_mode": change[1] if change else None,
             "revision": self.revision,

@@ -62,6 +62,7 @@ class HeizplanSensor(SensorEntity):
             "entry_id": data["entry_id"],
             CONF_CLIMATE: data[CONF_CLIMATE],
             "active_plan": data["active_plan"],
+            "switched_off": data["switched_off"],
             "holiday": data["holiday"],
             "next_change": data["next_change"],
             "next_mode": data["next_mode"],
