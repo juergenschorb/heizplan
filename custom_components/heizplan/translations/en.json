@@ -91,6 +91,11 @@
           "manual": "Manual"
         }
       }
+    },
+    "binary_sensor": {
+      "thermostat_off": {
+        "name": "Thermostat off despite schedule"
+      }
     }
   }
 }

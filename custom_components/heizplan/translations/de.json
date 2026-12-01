@@ -91,6 +91,11 @@
           "manual": "Manuell"
         }
       }
+    },
+    "binary_sensor": {
+      "thermostat_off": {
+        "name": "Thermostat aus trotz Plan"
+      }
     }
   }
 }
