@@ -100,6 +100,11 @@
       "target": {
         "name": "Target temperature"
       }
+    },
+    "binary_sensor": {
+      "thermostat_off": {
+        "name": "Thermostat off despite schedule"
+      }
     }
   }
 }

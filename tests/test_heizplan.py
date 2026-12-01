@@ -501,3 +501,37 @@ async def test_switched_off_flag_and_logbook(hass: HomeAssistant, freezer: Froze
     hass.states.async_set("input_boolean.heizperiode", "off")
     await hass.async_block_till_done()
     assert hass.states.get("sensor.heizplan_wohnzimmer").attributes["switched_off"] is True
+
+
+async def test_thermostat_off_warning(hass: HomeAssistant, freezer, calls):
+    await hass.config.async_set_time_zone("Europe/Berlin")
+    freezer.move_to(local(2026, 11, 16, 7, 0))
+    await setup_room(hass)
+    sid = "binary_sensor.heizplan_wohnzimmer_thermostat_off_despite_schedule"
+    assert hass.states.get(sid).state == "off"
+
+    hass.states.async_set(CLIMATE, "off", PRESETS)
+    await hass.async_block_till_done()
+    assert hass.states.get(sid).state == "on"
+
+    # Fenster offen: gewollt aus, keine Warnung
+    hass.states.async_set(CLIMATE, "off", {**PRESETS, "hvac_off_reason": "window_detection"})
+    await hass.async_block_till_done()
+    assert hass.states.get(sid).state == "off"
+    hass.states.async_set(CLIMATE, "off", {**PRESETS, "window_manager": {"window_state": "on"}})
+    await hass.async_block_till_done()
+    assert hass.states.get(sid).state == "off"
+
+    hass.states.async_set(CLIMATE, "heat", PRESETS)
+    await hass.async_block_till_done()
+    assert hass.states.get(sid).state == "off"
+
+
+async def test_thermostat_off_no_warning_without_plan(hass: HomeAssistant, freezer, calls):
+    await hass.config.async_set_time_zone("Europe/Berlin")
+    freezer.move_to(local(2026, 11, 16, 7, 0))
+    hass.states.async_set("input_boolean.heizperiode", "off")
+    await setup_room(hass, season_entity="input_boolean.heizperiode")
+    hass.states.async_set(CLIMATE, "off", PRESETS)
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.heizplan_wohnzimmer_thermostat_off_despite_schedule").state == "off"
