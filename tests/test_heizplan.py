@@ -476,6 +476,33 @@ async def test_floor_in_title(hass: HomeAssistant, freezer, calls):
     assert entry.title == "Stube 2"
 
 
+async def test_readable_plan_sensors(hass: HomeAssistant, freezer: FrozenDateTimeFactory):
+    freezer.move_to(datetime(2026, 11, 23, 7, 0, tzinfo=dt_util.get_default_time_zone()))
+    entry = await setup_room(hass)
+    r = room(hass, entry)
+    await r.async_set_week("normal", {"mon": [{"start": 0, "mode": "eco"}, {"start": 390, "mode": "comfort"}, {"start": 1320, "mode": "eco"}]})
+    await hass.async_block_till_done()
+    today = [s for s in hass.states.async_all("sensor") if s.entity_id.endswith("_plan_heute") or s.entity_id.endswith("_plan_today")]
+    assert today, [s.entity_id for s in hass.states.async_all("sensor")]
+    assert today[0].state == "00:00 Eco · 06:30 Komfort · 22:00 Eco"
+    assert today[0].attributes["normal_Mo"] == today[0].state
+    nxt = [s for s in hass.states.async_all("sensor") if "next_change" in s.entity_id or "nachster" in s.entity_id or "wechsel" in s.entity_id]
+    assert nxt
+
+
+async def test_switched_off_flag_and_logbook(hass: HomeAssistant, freezer: FrozenDateTimeFactory, calls):
+    await hass.config.async_set_time_zone("Europe/Berlin")
+    freezer.move_to(local(2026, 11, 16, 8, 0))
+    async_mock_service(hass, "climate", "set_hvac_mode")
+    hass.states.async_set(CLIMATE, "heat", {**PRESETS, "hvac_modes": ["off", "heat"]})
+    hass.states.async_set("input_boolean.heizperiode", "on")
+    await setup_room(hass, season_entity="input_boolean.heizperiode", off_when_inactive=True)
+    assert hass.states.get("sensor.heizplan_wohnzimmer").attributes["switched_off"] is False
+    hass.states.async_set("input_boolean.heizperiode", "off")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.heizplan_wohnzimmer").attributes["switched_off"] is True
+
+
 async def test_thermostat_off_warning(hass: HomeAssistant, freezer, calls):
     await hass.config.async_set_time_zone("Europe/Berlin")
     freezer.move_to(local(2026, 11, 16, 7, 0))
