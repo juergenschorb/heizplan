@@ -75,6 +75,8 @@ Je Raum gibt es `sensor.heizplan_<raum>` mit dem Modus laut Plan:
 
 Attribute: `active_plan`, `next_change`, `next_mode`, `override_until`, `climate`.
 
+Ab 0.5.0 gibt es je Raum zusätzlich den Binärsensor **„Thermostat aus trotz Plan“** (Geräteklasse Problem). Er ist an, wenn der Plan Komfort, Eco oder Frostschutz vorgibt, das Thermostat aber auf „Aus“ steht. Ist das Thermostat wegen eines offenen Fensters oder seiner Abschaltautomatik aus (Versatile Thermostat: `hvac_off_reason`, `window_state`), bleibt er aus. Damit lässt sich eine Benachrichtigung bauen, zum Beispiel mit Trigger „Zustand an für 10 Minuten“.
+
 ## So wird geschaltet
 
 - Zu jedem Wechselpunkt, beim Speichern eines Plans und sobald ein Plan aktiv wird (Heizperiode an, Heizmodus gewechselt, Feiertag beginnt), ruft die Integration `climate.set_preset_mode` auf.
@@ -85,4 +87,4 @@ Attribute: `active_plan`, `next_change`, `next_mode`, `override_until`, `climate
 
 ## Stand
 
-Version 0.3.1. Mit automatischen Tests geprüft, noch nicht in einer echten Home-Assistant-Instanz.
+Version 0.5.0. Mit automatischen Tests geprüft, noch nicht in einer echten Home-Assistant-Instanz.
