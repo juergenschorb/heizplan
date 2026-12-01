@@ -95,4 +95,4 @@ Ab 0.5.0 gibt es je Raum zusätzlich den Binärsensor **„Thermostat aus trotz 
 
 ## Stand
 
-Version 0.5.0. Mit automatischen Tests geprüft, noch nicht in einer echten Home-Assistant-Instanz.
+Version 0.6.0. Mit automatischen Tests geprüft, noch nicht in einer echten Home-Assistant-Instanz.
