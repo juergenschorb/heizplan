@@ -18,7 +18,7 @@ from .const import CONF_CLIMATE, DOMAIN, TITLE_SEP
 from .room import HeizplanRoom
 from .websocket import async_register_websocket
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.NUMBER, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 

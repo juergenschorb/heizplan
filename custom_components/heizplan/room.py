@@ -303,8 +303,8 @@ class HeizplanRoom:
                     return day + timedelta(minutes=entry["start"]), entry["mode"]
         return None
 
-    def preset_temperature(self, mode: str) -> float | None:
-        """Temperatur des Presets aus den number-Entitäten des Thermostat-Geräts (VT, Better Thermostat)."""
+    def preset_number(self, mode: str) -> str | None:
+        """number-Entität des Thermostat-Geräts, die die Temperatur des Presets hält (VT, Better Thermostat)."""
         registry = er.async_get(self.hass)
         own = registry.async_get(self.climate)
         if own is None or own.device_id is None:
@@ -315,12 +315,17 @@ class HeizplanRoom:
                 continue
             key = f"{ent.entity_id} {ent.translation_key or ''}".lower()
             if any(f"preset_{n}" in key for n in names):
-                state = self._state(ent.entity_id)
-                try:
-                    return float(state) if state is not None else None
-                except ValueError:
-                    return None
+                return ent.entity_id
         return None
+
+    def preset_temperature(self, mode: str) -> float | None:
+        """Temperatur des Presets aus der number-Entität des Thermostats."""
+        entity_id = self.preset_number(mode)
+        state = self._state(entity_id) if entity_id else None
+        try:
+            return float(state) if state is not None else None
+        except ValueError:
+            return None
 
     def day_text(self, plan: str, day: str) -> str:
         """Ein Tag lesbar, z. B. "00:00 Eco 17 °C · 06:00 Komfort 21,5 °C"."""

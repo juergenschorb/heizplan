@@ -535,3 +535,30 @@ async def test_thermostat_off_no_warning_without_plan(hass: HomeAssistant, freez
     hass.states.async_set(CLIMATE, "off", PRESETS)
     await hass.async_block_till_done()
     assert hass.states.get("binary_sensor.heizplan_wohnzimmer_thermostat_off_despite_schedule").state == "off"
+
+
+async def test_preset_temperature_numbers(hass: HomeAssistant):
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+    from homeassistant.components.number import DOMAIN as NUMBER
+
+    other = MockConfigEntry(domain="other", title="VT")
+    other.add_to_hass(hass)
+    dev = dr.async_get(hass).async_get_or_create(config_entry_id=other.entry_id, identifiers={("other", "vt")})
+    reg = er.async_get(hass)
+    reg.async_get_or_create("climate", "other", "cl", suggested_object_id="wohnzimmer", device_id=dev.id, config_entry=other)
+    for name, val in (("comfort", "21"), ("eco", "18")):
+        eid = reg.async_get_or_create(NUMBER, "other", f"n_{name}", suggested_object_id=f"vt_preset_{name}_temp", device_id=dev.id, config_entry=other).entity_id
+        hass.states.async_set(eid, val, {"min": 5, "max": 30, "step": 0.5})
+    entry = await setup_room(hass)
+    calls = async_mock_service(hass, "number", "set_value")  # erst nach dem Laden, sonst überschreibt es der Number-Component
+    ids = {s.entity_id: s for s in hass.states.async_all("number") if s.entity_id.startswith("number.heizplan")}
+    assert len(ids) == 2, list(ids)  # kein Frostschutz-Preset am Thermostat -> keine Entität
+    eco = next(s for k, s in ids.items() if "eco" in k)
+    assert eco.state == "18.0" and eco.attributes["max"] == 30
+    # number.set_value ist oben gemockt, deshalb die Entität direkt aufrufen
+    from custom_components.heizplan.number import HeizplanPresetNumber
+
+    ent = HeizplanPresetNumber(room(hass, entry), "eco")
+    ent.hass = hass
+    await ent.async_set_native_value(19.5)
+    assert calls[-1].data == {"entity_id": "number.vt_preset_eco_temp", "value": 19.5}
