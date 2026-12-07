@@ -105,6 +105,17 @@
       "thermostat_off": {
         "name": "Thermostat aus trotz Plan"
       }
+    },
+    "number": {
+      "temp_comfort": {
+        "name": "Komforttemperatur"
+      },
+      "temp_eco": {
+        "name": "Eco-Temperatur"
+      },
+      "temp_frost": {
+        "name": "Frostschutztemperatur"
+      }
     }
   }
 }
