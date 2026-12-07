@@ -13,7 +13,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import CONF_CLIMATE, DAYS, DOMAIN
-from .room import HeizplanRoom
+from .room import MODE_LABELS, HeizplanRoom
 
 
 async def async_setup_entry(
@@ -118,25 +118,38 @@ class HeizplanTodaySensor(_HeizplanBase):
 
 
 class HeizplanNextChangeSensor(_HeizplanBase):
-    """Zeitpunkt des nächsten Moduswechsels."""
+    """Nächster Moduswechsel als Text, z. B. "Heute 17:30 Komfort 21 °C" oder "Kein Wechsel geplant"."""
 
-    _attr_device_class = SensorDeviceClass.TIMESTAMP
     _attr_icon = "mdi:clock-start"
 
     def __init__(self, room: HeizplanRoom) -> None:
         super().__init__(room, "next_change")
 
-    @property
-    def native_value(self):
+    def _change(self):
         plan = self._room.active_plan()
-        change = self._room.next_change(plan, dt_util.now()) if plan else None
-        return change[0] if change else None
+        return self._room.next_change(plan, dt_util.now()) if plan else None
+
+    @property
+    def native_value(self) -> str:
+        change = self._change()
+        if not change:
+            return "Kein Wechsel geplant"
+        when, mode = change
+        now = dt_util.now()
+        days = (when.date() - now.date()).days
+        day = "Heute" if days == 0 else "Morgen" if days == 1 else DAY_NAMES[DAYS[when.weekday()]]
+        text = f"{day} {when:%H:%M} {MODE_LABELS.get(mode, mode)}"
+        temp = self._room.preset_temperature(mode) if mode in MODE_LABELS else None
+        if temp is not None:
+            text += f" {temp:g}".replace(".", ",") + " °C"
+        return text
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
-        plan = self._room.active_plan()
-        change = self._room.next_change(plan, dt_util.now()) if plan else None
-        return {"next_mode": change[1]} if change else None
+        change = self._change()
+        if not change:
+            return None
+        return {"timestamp": change[0].isoformat(), "next_mode": change[1]}
 
 
 class HeizplanTargetSensor(_HeizplanBase):
