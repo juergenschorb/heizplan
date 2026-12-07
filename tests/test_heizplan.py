@@ -487,7 +487,15 @@ async def test_readable_plan_sensors(hass: HomeAssistant, freezer: FrozenDateTim
     assert today[0].state == "00:00 Eco · 06:30 Komfort · 22:00 Eco"
     assert today[0].attributes["normal_Mo"] == today[0].state
     nxt = [s for s in hass.states.async_all("sensor") if "next_change" in s.entity_id or "nachster" in s.entity_id or "wechsel" in s.entity_id]
-    assert nxt
+    assert nxt and nxt[0].state == "Heute 22:00 Eco", nxt[0].state
+    assert dt_util.parse_datetime(nxt[0].attributes["timestamp"]).hour == 22
+
+
+async def test_next_change_text_without_plan_changes(hass: HomeAssistant, freezer: FrozenDateTimeFactory):
+    freezer.move_to(datetime(2026, 11, 23, 7, 0, tzinfo=dt_util.get_default_time_zone()))
+    await setup_room(hass)  # leerer Plan: ein einziger Eintrag über 24 Stunden
+    st = [s for s in hass.states.async_all("sensor") if "next_change" in s.entity_id][0]
+    assert st.state == "Kein Wechsel geplant"
 
 
 async def test_switched_off_flag_and_logbook(hass: HomeAssistant, freezer: FrozenDateTimeFactory, calls):

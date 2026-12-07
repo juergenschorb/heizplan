@@ -11,7 +11,7 @@ Statt vieler einzelner Zeitpläne gibt es genau einen Plan je Raum, gespeichert 
 Auf der Geräteseite jedes Raums gibt es zusätzlich:
 
 - **Plan heute**: die Zeiten von heute als Text, z. B. `00:00 Eco 17 °C · 06:30 Komfort 21,5 °C · 22:00 Eco 17 °C`. In den Attributen steht die ganze Woche (`normal_Mo` … `normal_So`, ebenso für den zweiten Plan).
-- **Nächster Wechsel**: Zeitpunkt des nächsten Moduswechsels, im Attribut der neue Modus.
+- **Nächster Wechsel**: Text wie „Heute 17:30 Komfort 21 °C“, oder „Kein Wechsel geplant“, wenn der Plan keinen Wechsel enthält. Die Attribute `timestamp` und `next_mode` bleiben erhalten.
 - **Solltemperatur**: Temperatur des aktuellen Modus. Sie wird aus den Preset-Zahlen des Thermostats gelesen (Versatile Thermostat, Better Thermostat); fehlen sie, bleibt der Wert leer und der Plan zeigt nur die Modi.
 - **Komfort-, Eco- und Frostschutztemperatur** (ab 0.7.0): drei Zahlenfelder, mit denen du die Preset-Temperaturen direkt auf der Geräteseite änderst. Sie schreiben in die Zahlen des Thermostats (Versatile Thermostat, Better Thermostat). Hat das Thermostat für ein Preset keine Zahl, fehlt das Feld.
 
@@ -96,4 +96,4 @@ Ab 0.5.0 gibt es je Raum zusätzlich den Binärsensor **„Thermostat aus trotz 
 
 ## Stand
 
-Version 0.7.0. Mit automatischen Tests geprüft, noch nicht in einer echten Home-Assistant-Instanz.
+Version 0.7.1. Mit automatischen Tests geprüft, noch nicht in einer echten Home-Assistant-Instanz.
